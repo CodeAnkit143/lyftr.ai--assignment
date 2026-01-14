@@ -1,0 +1,86 @@
+### PyCharm HTTP Client - API Tests
+### Click the green arrow (▶️) next to each request to execute
+
+@baseUrl = http://127.0.0.1:8000
+@webhookSecret = testsecret123
+
+### 1. Health Check - Liveness Probe
+GET {{baseUrl}}/health/live
+
+### 2. Health Check - Readiness Probe
+GET {{baseUrl}}/health/ready
+
+### 3. Post Webhook Message - Valid
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+X-Signature: 7a8f9e2d1c3b4a5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f3
+
+{
+  "message_id": "pycharm_test_001",
+  "from": "+919876543210",
+  "to": "+14155550100",
+  "ts": "2025-01-15T10:00:00Z",
+  "text": "Test message from PyCharm HTTP Client"
+}
+
+### 4. Post Webhook Message - Duplicate (should return 200)
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+X-Signature: 7a8f9e2d1c3b4a5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f3
+
+{
+  "message_id": "pycharm_test_001",
+  "from": "+919876543210",
+  "to": "+14155550100",
+  "ts": "2025-01-15T10:00:00Z",
+  "text": "Test message from PyCharm HTTP Client"
+}
+
+### 5. Post Webhook Message - Invalid Signature (should return 401)
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+X-Signature: invalid_signature_here
+
+{
+  "message_id": "pycharm_test_002",
+  "from": "+919876543210",
+  "to": "+14155550100",
+  "ts": "2025-01-15T10:05:00Z",
+  "text": "This should fail"
+}
+
+### 6. Get Messages - Basic Listing
+GET {{baseUrl}}/messages
+
+### 7. Get Messages - With Pagination
+GET {{baseUrl}}/messages?limit=5&offset=0
+
+### 8. Get Messages - Filter by Sender
+GET {{baseUrl}}/messages?from=%2B919876543210
+
+### 9. Get Messages - Filter by Timestamp
+GET {{baseUrl}}/messages?since=2025-01-15T10:00:00Z
+
+### 10. Get Messages - Search Text
+GET {{baseUrl}}/messages?q=PyCharm
+
+### 11. Get Messages - Combined Filters
+GET {{baseUrl}}/messages?from=%2B919876543210&since=2025-01-15T10:00:00Z&limit=10
+
+### 12. Get Statistics
+GET {{baseUrl}}/stats
+
+### 13. Get Metrics (Prometheus format)
+GET {{baseUrl}}/metrics
+
+### 14. Post Webhook - Message without text (optional field)
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+X-Signature: 8b9g0f3e2d4c5f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y6z7a8b9c0d1e2f3g4
+
+{
+  "message_id": "pycharm_test_no_text",
+  "from": "+919876543210",
+  "to": "+14155550100",
+  "ts": "2025-01-15T11:00:00Z"
+}
